@@ -36,14 +36,14 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.7 system-ui,sans-ser
 <label for="meeting">집합장소</label><input id="meeting" value="첸청 68동">
 <div class="notice"><strong>자동 입력된 산행 목적지 지도</strong>
 <div class="links"><a id="amap" target="_blank" rel="noopener noreferrer">📍 고덕지도 목적지</a></div><div class="mapurls"><div><strong>목적지 지도 URL</strong><div><a id="amapUrl" target="_blank" rel="noopener noreferrer"></a></div></div></div>
-<p class="muted">산행코스 영상은 위챗 채널(视频号)에서 아래 검색어로 검색하세요.</p><div class="video-search"><strong>산행코스 검색어</strong><div id="videoKeyword"></div><button id="copyKeyword" type="button">검색어 복사</button><label for="videoLink">위챗 채널 영상 공유 URL (선택)</label><input id="videoLink" type="url" placeholder="영상 공유 링크 붙여넣기"><p class="muted" id="videoLinkStatus">视频号에서 영상을 찾아 공유 링크를 복사한 경우 입력하세요. 링크가 제공되지 않으면 위챗에서 영상 카드를 직접 공유하세요.</p></div></div>
+<p class="muted">바이두에서 산행코스 영상을 검색합니다.</p><div class="video-search"><a id="videoUrl" target="_blank" rel="noopener noreferrer">🎬 산행코스 영상 보기</a><div><a id="videoAddress" target="_blank" rel="noopener noreferrer" style="overflow-wrap:anywhere"></a></div><strong>산행코스 검색어</strong><div id="videoKeyword"></div><button id="copyKeyword" type="button">검색어 복사</button></div></div>
 </section>
 <section class="card" id="result"><h2>위챗 공지 미리보기</h2><pre id="preview"></pre>
 <button id="copy" type="button">공지 전체 복사</button>
 <p class="muted" id="status" aria-live="polite">복사 후 위챗 공지방에 붙여넣으세요. 목적지 지도 URL과 산행코스 검색어도 포함됩니다.</p></section>
 </main>
 <script>
-const ids=['place','ko','date','deadline','time','count','meeting','videoLink'];
+const ids=['place','ko','date','deadline','time','count','meeting'];
 const el=id=>document.getElementById(id);
 const known={'五泄风景区':'우시에 풍경구','诸暨五泄风景区':'우시에 풍경구','东白山':'동바이산','德胜岩':'더성옌','仙华山':'셴화산','牛头山':'뉴터우산'};
 const fmtDate=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
@@ -55,9 +55,8 @@ a:'https://uri.amap.com/search?keyword='+q+'&callnative=1'
 function update(){
  const p=el('place').value.trim();const {a}=links(p);
  el('videoKeyword').textContent=p?p+' 登山路线':'';el('amap').href=p?a:'#';el('amapUrl').href=p?a:'#';el('amapUrl').textContent=p?a:'';
- const raw=el('videoLink').value.trim();
- let video='';try{const u=new URL(raw);if(u.protocol==='https:')video=u.href;}catch(e){}
- el('videoLinkStatus').textContent=raw?(video?'입력한 영상 링크를 공지에 포함합니다. 위챗에서 열리는지 확인하세요.':'HTTPS 공유 URL을 입력하세요.'):'视频号에서 영상 공유 링크를 복사해 입력하세요. 링크가 없으면 영상 카드를 직접 공유하세요.';
+ const video=p?'https://m.baidu.com/s?word='+encodeURIComponent(p+' 登山路线 视频'):'';
+ el('videoUrl').href=video||'#';el('videoAddress').href=video||'#';el('videoAddress').textContent=video;
  const t=el('time').value.split(':');
  const tim=t.length===2?`${Number(t[0])<12?'오전':'오후'} ${Number(t[0])%12||12}시 ${t[1]}분`:'미정';
  const n=Math.min(30,Math.max(1,Number(el('count').value)||5));
@@ -76,7 +75,8 @@ function update(){
 📍 고덕지도 (高德地图)
 ${a}
 
-🎬 산행코스 영상: 위챗 채널(视频号)${video?`\n${video}`:'에서 검색'}
+🎬 산행코스 영상 보기
+${video}
 
 ▸ 산행코스 검색어:
 ${p} 登山路线
@@ -113,7 +113,7 @@ function autofill(){
 }
 try{const saved=JSON.parse(localStorage.getItem('hikingNoticeDraft')||'null');if(saved)ids.forEach(id=>{if(saved[id]!=null)el(id).value=saved[id];});}catch(e){}
 if(!el('date').value){const d=nextSaturday();el('date').value=fmtDate(d);const f=new Date(d);f.setDate(f.getDate()-1);el('deadline').value=fmtDate(f);}
-ids.forEach(id=>el(id).addEventListener('input',()=>{if(id==='place')el('videoLink').value='';update();}));
+ids.forEach(id=>el(id).addEventListener('input',()=>{update();}));
 el('search').addEventListener('click',autofill);
 el('copyKeyword').addEventListener('click',async()=>{const word=el('videoKeyword').textContent;try{await navigator.clipboard.writeText(word);el('searchStatus').textContent='산행코스 검색어를 복사했습니다.';}catch(e){const ta=document.createElement('textarea');ta.value=word;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();el('searchStatus').textContent='검색어 복사를 시도했습니다.';}});
 el('copy').onclick=async()=>{

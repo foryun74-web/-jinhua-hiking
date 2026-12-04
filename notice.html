@@ -53,7 +53,7 @@ function links(p){const name=p==='五泄风景区'?'诸暨市五泄风景区':p;
 function update(){
  const p=el('place').value.trim();const {a}=links(p);
  el('videoKeyword').textContent=p?p+' 登山路线':'';el('amap').href=p?a:'#';el('amapUrl').href=p?a:'#';el('amapUrl').textContent=p?a:'';
- const video=p?'https://m.baidu.com/s?word='+encodeURIComponent(p+' 登山路线 视频'):'';
+ const video=p?'https://m.baidu.com/sf/vsearch?pd=video&word='+encodeURIComponent(p+' 登山路线 视频'):'';
  el('videoUrl').href=video||'#';el('videoAddress').href=video||'#';el('videoAddress').textContent=video;
  const t=el('time').value.split(':');
  const tim=t.length===2?`${Number(t[0])<12?'오전':'오후'} ${Number(t[0])%12||12}시 ${t[1]}분`:'미정';

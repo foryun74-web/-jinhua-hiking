@@ -28,10 +28,10 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.7 system-ui,sans-ser
 <label for="coords">정확한 목적지 좌표 (선택, 고덕지도 경도,위도)</label><input id="coords" placeholder="경도,위도 (GCJ-02)"><p class="muted">좌표가 있으면 지도에 직접 표시하고, 없으면 장소명으로 검색합니다.</p><label for="ko">한국어 이름 (선택)</label><input id="ko" value="우시에 풍경구">
 <div class="row">
 <div><label for="date">산행 날짜</label><input id="date" type="date"></div>
-<div><label for="deadline">참석 확인 마감일</label><input id="deadline" type="date"></div>
+
 </div><div class="row">
 <div><label for="time">집합시간</label><input id="time" type="time" value="11:30"></div>
-<div><label for="count">참가자 명단 칸 수</label><select id="count"><option>5</option><option>6</option><option>8</option><option>10</option><option>15</option></select></div>
+
 </div>
 <label for="meeting">집합장소</label><input id="meeting" value="첸청 68동">
 <div class="notice"><strong>자동 입력된 산행 목적지 지도</strong>
@@ -43,7 +43,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.7 system-ui,sans-ser
 <p class="muted" id="status" aria-live="polite">복사 후 위챗 공지방에 붙여넣으세요. 목적지 지도 URL과 산행코스 검색어도 포함됩니다.</p></section>
 </main>
 <script>
-const ids=['place','ko','date','deadline','time','count','meeting','coords'];
+const ids=['place','ko','date','time','meeting','coords'];
 const el=id=>document.getElementById(id);
 const known={'五泄风景区':'우시에 풍경구','诸暨五泄风景区':'우시에 풍경구','东白山':'동바이산','德胜岩':'더성옌','仙华山':'셴화산','牛头山':'뉴터우산'};
 const fmtDate=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
@@ -57,7 +57,6 @@ function update(){
  el('videoUrl').href=video||'#';el('videoAddress').href=video||'#';el('videoAddress').textContent=video;
  const t=el('time').value.split(':');
  const tim=t.length===2?`${Number(t[0])<12?'오전':'오후'} ${Number(t[0])%12||12}시 ${t[1]}분`:'미정';
- const n=Math.min(30,Math.max(1,Number(el('count').value)||5));
  const title=p+(el('ko').value.trim()?` (${el('ko').value.trim()})`:'');
  const msg=`⛰️ 진짜 산에 가는 사람들 ⛰️
 
@@ -81,14 +80,6 @@ ${p} 登山路线
 
 🌿 이번 주말에도 함께 산에 오르며 건강도 챙기고 즐거운 시간 보내요!
 
-📌 산행 참가 신청
-
-${day(el('deadline').value)}까지 참석 여부를 알려주세요.
-
-🙋 참가자 명단
-
-${Array.from({length:n},()=> '▸').join('\n')}
-
 ※ 참가 인원, 회원들의 컨디션, 날씨 및 산행 여건 등을 종합적으로 고려하여 최종 코스를 결정하고 진행합니다
 
 🌿 함께 걷고, 함께 웃고, 함께 건강하게!
@@ -102,15 +93,15 @@ function autofill(){
  if(!p){el('searchStatus').textContent='먼저 중국어 산행장소를 입력해 주세요.';el('place').focus();return;}
  el('ko').value=known[p]||'';
  const sat=nextSaturday(),fri=new Date(sat);fri.setDate(sat.getDate()-1);
- el('date').value=fmtDate(sat);el('deadline').value=fmtDate(fri);
- el('time').value='11:30';el('count').value='5';
+ el('date').value=fmtDate(sat);
+ el('time').value='11:30';
  if(!el('meeting').value.trim())el('meeting').value='첸청 68동';
  update();
  el('searchStatus').textContent=`${p} 목적지 지도 링크·산행코스 검색어와 산행 일정이 입력되었습니다. 지도 버튼에서 실제 위치를 확인해 주세요.`;
  el('result').scrollIntoView({behavior:'smooth',block:'start'});
 }
 try{const saved=JSON.parse(localStorage.getItem('hikingNoticeDraft')||'null');if(saved)ids.forEach(id=>{if(saved[id]!=null)el(id).value=saved[id];});}catch(e){}
-if(!el('date').value){const d=nextSaturday();el('date').value=fmtDate(d);const f=new Date(d);f.setDate(f.getDate()-1);el('deadline').value=fmtDate(f);}
+if(!el('date').value){const d=nextSaturday();el('date').value=fmtDate(d);const f=new Date(d);f.setDate(f.getDate()-1);}
 ids.forEach(id=>el(id).addEventListener('input',()=>{if(id==='place')el('coords').value='';update();}));
 el('search').addEventListener('click',autofill);
 el('copyKeyword').addEventListener('click',async()=>{const word=el('videoKeyword').textContent;try{await navigator.clipboard.writeText(word);el('searchStatus').textContent='산행코스 검색어를 복사했습니다.';}catch(e){const ta=document.createElement('textarea');ta.value=word;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();el('searchStatus').textContent='검색어 복사를 시도했습니다.';}});

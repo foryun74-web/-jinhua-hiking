@@ -50,8 +50,7 @@ details{border:1px solid #d4e1d8;padding:12px;border-radius:10px}summary{cursor:
 </div>
 <label for="meeting">집합장소</label><input id="meeting" value="첸청 68동">
 <h2 class="course-title">산행코스 정보</h2>
-<p class="muted" id="courseStatus" aria-live="polite"></p>
-<div id="courseSources" class="muted"></div>
+<details style="margin:10px 0"><summary>자료 출처 및 확인사항</summary><p class="muted" id="courseStatus" aria-live="polite"></p><div id="courseSources" class="muted"></div></details>
 <div class="course-fields">
 <div><label for="altitude">정상 해발</label><input id="altitude" placeholder="예: 306m"></div>
 <div><label for="distance">전체 거리</label><input id="distance" placeholder="예: 약 3km"></div>
@@ -79,9 +78,9 @@ details{border:1px solid #d4e1d8;padding:12px;border-radius:10px}summary{cursor:
 <p class="muted">바이두에서 산행코스 영상을 검색합니다.</p><div class="video-search"><a id="videoUrl" class="open-link" target="_blank" rel="noopener noreferrer">영상보기 ↗</a><strong>산행코스 검색어</strong><div id="videoKeyword"></div><button id="copyKeyword" type="button">검색어 복사</button></div></div>
 </section>
 <section class="card" id="result"><h2>위챗 공지 미리보기</h2><pre id="preview"></pre>
-<button id="copy" type="button">공지 전체 복사 · 짧은 링크</button>
-<button id="copyDirect" type="button" class="secondary">직접 URL 포함 복사 (기존 방식)</button>
-<p class="muted" id="status" aria-live="polite">위챗용 공지에는 지도·영상 공유 주소 하나만 들어갑니다.</p></section>
+<button id="copyDirect" type="button">공지 전체 복사 · 지도/영상 개별 링크</button>
+<button id="copy" type="button" class="secondary">공지 복사 · 짧은 링크</button>
+<p class="muted" id="status" aria-live="polite">공지 전체 복사는 지도·영상 링크를 각각 포함합니다. 긴 주소가 불편하면 짧은 링크를 선택하세요.</p></section>
 </main>
 <script>
 const courseIds=['altitude','distance','duration','difficulty','steps','fee','trail','route','destination','address'];
@@ -122,9 +121,21 @@ function fieldData(p){
  altitude:data.altitude||missing,distance:data.distance||missing,duration:data.duration||missing,difficulty:data.difficulty||missing,fee:data.fee||missing,
  route:data.route||missing, sources:data.sources||[], note:data.note||(has?(data.sources?.length?'기존 추천 코스 + 참고 자료':'기존 추천 코스 (실제 해발·거리·시간·요금 미확인)'):'미등록 산행지: 온라인 검색 또는 직접 입력이 필요합니다.')};
 }
+function compactField(id,value){
+ let v=String(value??'').trim();
+ if(!['altitude','distance','duration','difficulty','steps','fee','trail'].includes(id))return v;
+ v=v.replace(/\s*\n\s*/g,' ');
+ if(id==='altitude'&&v==='협곡 탐방형 (정상 해발 미확인)')return '미확인 (협곡)';
+ return v.replace(/전체 왕복 거리 미확인/g,'왕복 미확인')
+ .replace(/방문 후기, 구간별 상이/g,'후기 기준')
+ .replace(/추천 평가, 계단·협곡길/g,'추천')
+ .replace(/과거 안내 참고, 현재 요금 확인 필요/g,'과거 요금·현재 미확인')
+ .replace(/기존 추천 코스/g,'기존 추천')
+ .replace(/\s*\(/g,' (');
+}
 function fillCourse(p){
  const data=fieldData(p);
- courseIds.forEach(id=>el(id).value=p?(data[id]||''):'');
+ courseIds.forEach(id=>el(id).value=p?compactField(id,data[id]||''):'');
  el('ko').value=data.ko||'';
  currentMeta={sources:data.sources||[],note:data.note||'',evidence:data.evidence||{}};
 }
@@ -154,15 +165,15 @@ function acceptData(result,p,online=false){
  const supported=id=>!online||Array.isArray(result.evidence?.[id])&&result.evidence[id].some(u=>sources.some(x=>x[1]===u||x[1]===sourceList([['',u]])[0]?.[1]));
  const supplied=courseIds.filter(id=>supported(id)&&typeof result[id]==='string'&&result[id].trim()&&result[id].trim()!==missing);
  if(!supplied.length||!sources.length)throw Error('확인 가능한 산행 정보와 출처 링크가 없습니다.');
- for(const id of [...courseIds,'ko'])if(supported(id)&&typeof result[id]==='string'&&result[id].trim()&&result[id].trim()!==missing)el(id).value=result[id].trim().slice(0,1500);
+ for(const id of [...courseIds,'ko'])if(supported(id)&&typeof result[id]==='string'&&result[id].trim()&&result[id].trim()!==missing)el(id).value=compactField(id,result[id].trim().slice(0,1500));
  currentMeta={sources:[...sources,...sourceList(currentMeta.sources)].filter((x,i,a)=>a.findIndex(y=>y[1]===x[1])===i).slice(0,12),note:online?(result.cached?'인터넷 검색 저장 결과 (최대 7일)':'인터넷 검색 결과 (출처 확인, 현장 확인 필요)'):'가져온 조사 자료 (현장 확인 필요)',evidence:result.evidence||{}};
  saveCurrent();update();
 }
 function researchPrompt(p){
- return '중국 등산지 '+p+'의 정확한 위치를 검색해 주세요. 동명이 있으면 저장성 금화시 인근을 우선하되 확정 불가하면 확인 필요로 표시하고, 허용된 공개 탐방로만 추천하세요. 해발, 왕복/순환 거리, 소요시간, 난이도, 계단, 입장료, 등산로, 추천 경로, 내비게이션 목적지와 중국어 주소를 출처와 함께 조사해 주세요. 확인하지 못한 값은 반드시 "확인 필요". JSON만 반환: '+JSON.stringify({place:p,ko:'',altitude:'',distance:'',duration:'',difficulty:'',steps:'',fee:'',trail:'',route:'',destination:'',address:'',sources:[['출처 제목','https://...']]})+' . 수치와 코스가 같은 구간인지 확인하고, 추정값은 표시하세요.';
+ return '중국 등산지 '+p+'의 정확한 위치를 검색해 주세요. 동명이 있으면 저장성 금화시 인근을 우선하되 확정 불가하면 확인 필요로 표시하고, 허용된 공개 탐방로만 추천하세요. 해발, 왕복/순환 거리, 소요시간, 난이도, 계단, 입장료, 등산로, 추천 경로, 내비게이션 목적지와 중국어 주소를 출처와 함께 조사해 주세요. 확인하지 못한 값은 반드시 "확인 필요". JSON만 반환: '+JSON.stringify({place:p,ko:'',altitude:'',distance:'',duration:'',difficulty:'',steps:'',fee:'',trail:'',route:'',destination:'',address:'',sources:[['출처 제목','https://...']]})+' . 수치와 코스가 같은 구간인지 확인하고, 추정값은 표시하세요. 기본정보는 가능한 한 짧게 쓰되 미확인·과거 요금·거리 범위를 꼭 남겨 주세요.';
 }
 function courseMessage(){
- const rows=[['정상 해발','altitude'],['전체 거리','distance'],['예상 소요시간','duration'],['난이도','difficulty'],['등산 계단','steps'],['입장료','fee'],['등산로','trail']].filter(([,id])=>el(id).value.trim()).map(([label,id])=>'▸ '+label+': '+el(id).value.trim());
+ const rows=[['해발','altitude'],['산행거리','distance'],['산행시간','duration'],['난이도','difficulty'],['계단','steps'],['입장료','fee'],['등산로','trail']].filter(([,id])=>el(id).value.trim()&&!(id==='steps'&&el(id).value.trim()===missing)).map(([label,id])=>'▸ '+label+': '+compactField(id,el(id).value));
  const route=el('route').value.trim();
  const lines=[];
  if(rows.length)lines.push('🥾 산행코스 기본 정보',...rows);
@@ -253,11 +264,12 @@ function update(){
 ▸ 산행장소: ${title}
 ▸ 집합시간: ${tim}
 ▸ 집합장소: ${el('meeting').value}
+▸ 목적지 예상 도착시간: ${driveText()?driveText()+' 소요 (자동차 편도)':'미조회 (고덕지도 조회 필요)'}
 
-${courseMessage()}🗺️ 산행 목적지 지도 안내
+${courseMessage()}🗺️ 산행목적지
 
 ${el('destination').value.trim()?'▸ 내비게이션: '+el('destination').value.trim()+'\n':''}${el('address').value.trim()?'▸ 주소: '+el('address').value.trim()+'\n':''}📍 고덕지도 (高德地图)
-${driveText()?'🚗 자동차 이동 (편도): '+driveText()+' (고덕지도 조회 기준)\n':''}${p?a:''}
+${p?a:''}
 
 🎬 산행코스 영상 보기
 ${video}
@@ -270,10 +282,10 @@ ${p} 登山路线
 🌿 함께 걷고, 함께 웃고, 함께 건강하게!`;
  directCopyText=msg;
  const share=makeShareLink(p);
- const shortMsg=share?msg.replace('📍 고덕지도 (高德地图)\n'+(driveText()?'🚗 자동차 이동 (편도): '+driveText()+' (고덕지도 조회 기준)\n':'')+a+'\n\n🎬 산행코스 영상 보기\n'+video,(driveText()?'🚗 자동차 이동 (편도): '+driveText()+' (고덕지도 조회 기준)\n\n':'')+'📍 지도열기 · 영상보기\n'+share):msg;
+ const shortMsg=share?msg.replace('📍 고덕지도 (高德地图)\n'+a+'\n\n🎬 산행코스 영상 보기\n'+video,'📍 고덕지도 · 🎬 산행코스 영상 보기\n'+share):msg;
  noticeCopyText=shortMsg;
  const preview=el('preview');preview.replaceChildren();preview.textContent='';
- for(const line of shortMsg.split('\n')){
+ for(const line of msg.split('\n')){
   if(line&&(line===a||line===video||line===share)){
    const link=document.createElement('a');link.className='preview-link';link.href=line;link.target='_blank';link.rel='noopener noreferrer';link.textContent=line===share?'지도·영상 열기 ↗':line===a?'지도열기 ↗':'영상보기 ↗';preview.appendChild(link);
   }else{
@@ -326,15 +338,15 @@ async function autofill(){
 let saved=getStore('hikingNoticeDraft',null);
 if(saved){['place','date','time','meeting','coords','ko'].forEach(id=>{if(saved[id]!=null)el(id).value=saved[id]});}
 fillCourse(el('place').value);
-if(saved&&saved.courseVersion===4){ids.forEach(id=>{if(saved[id]!=null)el(id).value=saved[id]});currentMeta=saved.courseMeta||currentMeta;}
+if(saved&&saved.courseVersion===4){ids.forEach(id=>{if(saved[id]!=null)el(id).value=courseIds.includes(id)?compactField(id,saved[id]):saved[id]});currentMeta=saved.courseMeta||currentMeta;}
 else if(saved&&saved.courseVersion===3){
  const legacyShen=resolve(saved.place)?.name==='神丽峡'&&!saved.courseMeta?.sources?.length;
- for(const id of [...courseIds,'ko'])if(saved[id]&&saved[id]!==missing&&(!legacyShen||!catalog.some(x=>x.name==='神丽峡'&&x[id]===saved[id])))el(id).value=saved[id];
+ for(const id of [...courseIds,'ko'])if(saved[id]&&saved[id]!==missing&&(!legacyShen||!catalog.some(x=>x.name==='神丽峡'&&x[id]===saved[id])))el(id).value=compactField(id,saved[id]);
  if(saved.courseMeta?.sources?.length)currentMeta=saved.courseMeta;
 }
 else if(saved&&saved.courseVersion===2){
  // preserve the user's actual previous entries, but do not let empty old fields erase catalogue data
- courseIds.forEach(id=>{if(saved[id]&&saved[id]!==missing)el(id).value=saved[id]});
+ courseIds.forEach(id=>{if(saved[id]&&saved[id]!==missing)el(id).value=compactField(id,saved[id])});
  if(saved.ko)el('ko').value=saved.ko;
 }
 let activePlace=el('place').value.trim();
@@ -366,6 +378,6 @@ el('copy').onclick=async()=>{
  try{await navigator.clipboard.writeText(noticeCopyText);el('status').textContent='짧은 링크로 복사했습니다. 위챗에 새로 붙여넣으세요.';}
  catch(e){const ta=document.createElement('textarea');ta.value=noticeCopyText;document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();el('status').textContent=ok?'복사했습니다.':'복사할 수 없습니다. 브라우저의 복사 권한을 확인한 뒤 다시 시도하세요.';}
 };
-el('copyDirect').onclick=async()=>{try{await copyText(directCopyText);el('status').textContent='기존 방식으로 직접 URL을 포함해 복사했습니다.';}catch(e){el('status').textContent='복사 실패: '+e.message;}};
+el('copyDirect').onclick=async()=>{try{await copyText(directCopyText);el('status').textContent='지도와 영상 링크를 각각 포함해 복사했습니다.';}catch(e){el('status').textContent='복사 실패: '+e.message;}};
 update();
 </script></body></html>

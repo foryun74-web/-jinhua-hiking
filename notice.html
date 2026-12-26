@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#184d36"><title>주말 산행 공지 작성 · V24</title>
+<meta name="theme-color" content="#184d36"><title>주말 산행 공지 작성 · V26</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f3;color:#173e2d;font:17px/1.5 system-ui,sans-serif}
 header{background:#184d36;color:white;padding:23px 18px}h1{font-size:23px;margin:0}
@@ -16,7 +16,7 @@ button.secondary{background:#e6f0e9;color:#184d36}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.55 system-ui,sans-serif;color:#222;margin:0}
 .muted{font-size:14px;color:#637569}.notice{padding:12px;background:#edf5ef;border-radius:10px}
 @media(max-width:440px){.row{grid-template-columns:1fr}}
-details{border:1px solid #d4e1d8;padding:12px;border-radius:10px}summary{cursor:pointer;font-size:15px;font-weight:700}#courseSources a{display:block;overflow-wrap:anywhere}button:disabled{opacity:.6;cursor:wait}.course-title{font-size:18px;margin:24px 0 4px;border-top:1px solid #cbd8cf;padding-top:18px}.course-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.course-fields input{padding:11px}.course-fields label{font-size:15px}.course-fields>div{min-width:0}textarea{resize:vertical;min-height:76px}.video-search{margin-top:22px;padding-top:16px;border-top:1px solid #cbd8cf}
+details{border:1px solid #d4e1d8;padding:12px;border-radius:10px}summary{cursor:pointer;font-size:15px;font-weight:700}#courseSources a{display:block;overflow-wrap:anywhere}button:disabled{opacity:.6;cursor:wait}.course-title{font-size:18px;margin:24px 0 4px;border-top:1px solid #cbd8cf;padding-top:18px}.course-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.course-fields input{padding:11px}.course-fields label{font-size:15px}.course-fields>div{min-width:0}textarea{resize:vertical;min-height:76px}#buluMediaActions[hidden],#selectedCourseUrl[hidden],#buluSelectedCourse[hidden],#routeVideoSettings[hidden]{display:none!important} .video-search h3{margin:0 0 6px;font-size:17px;color:#184d36}.video-search{margin-top:22px;padding-top:16px;border-top:1px solid #cbd8cf}
 .open-link{display:block;text-align:center;text-decoration:none;background:#184d36;color:#fff;font-weight:750;border-radius:10px;padding:13px 16px;margin:10px 0;min-height:46px}.open-link[aria-disabled="true"]{opacity:.45;pointer-events:none}.preview-link{display:inline-block;text-decoration:none;color:#176a46;background:#e6f0e9;border:1px solid #cbd8cf;border-radius:8px;padding:7px 14px;font-weight:700;margin:3px 0}
 .drive-grid{display:grid;grid-template-columns:minmax(95px,.85fr) minmax(0,1.15fr);gap:10px;align-items:stretch;margin:10px 0}.drive-grid .open-link{display:flex;align-items:center;justify-content:center;margin:0}.drive-summary{background:#fff;border:1px solid #cbd8cf;border-radius:10px;padding:10px;min-width:0;overflow-wrap:anywhere;font-size:14px;display:flex;flex-direction:column;justify-content:center}.drive-summary strong{color:#184d36;font-size:16px}.drive-settings{margin:10px 0}.drive-settings input{font-size:15px}.drive-settings p{margin:8px 0}.drive-status{margin:8px 0;overflow-wrap:anywhere}.drive-route-label{font-size:13px;color:#637569;overflow-wrap:anywhere}
 .drive-entry{padding:14px;margin-top:16px;background:#f0f6f1;border:1px solid #ceded2;border-radius:12px}.drive-entry>strong{display:block;font-size:17px}.drive-entry-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.drive-entry-fields label{font-size:14px;margin-top:9px}.drive-entry-fields input{background:#fff;padding:12px}.drive-entry button{margin-top:10px}.drive-entry p{margin:8px 0 0}
@@ -96,17 +96,26 @@ body,input,select,textarea,button,#preview{font-family:var(--gb-font)}
 <p class="muted">자동 조회가 안 되면 직접 입력하세요. 두 값이 모두 입력되면 위챗 공지에 표시됩니다.</p>
 </section>
 <section class="bulu-panel" aria-labelledby="buluTitle">
-  <div class="bulu-heading"><div><h2 id="buluTitle">两步路 산행코스 가져오기</h2><p class="muted">공식 웹 코스 정보나 GPS 파일을 가져옵니다.</p></div></div>
-  <div class="bulu-actions"><button id="buluSearch" type="button">两步路 직접 검색</button><button id="buluCopy" type="button" class="secondary">앱 검색어 복사</button></div>
-  <p class="muted bulu-help">공식 사이트에서 원하는 코스를 선택한 뒤 基本信息(기본정보)의 거리·시간·고도를 복사하세요.</p>
+  <div class="bulu-heading"><div><h2 id="buluTitle">两步路 산행코스 가져오기</h2><p class="muted">공식 코스를 선택해 산행 공지에 등록합니다.</p></div></div>
+  <div class="bulu-actions"><button id="buluSearch" type="button">两步路 코스 검색</button><button id="buluCopy" type="button" class="secondary">앱 검색어 복사</button></div>
+  <div id="buluVerifiedExamples" hidden><p class="muted">신리샤 실제 기록 · 확인된 코스 (실시간 검색 결과 아님)</p>
+<div class="bulu-actions"><button id="buluExample1" type="button" class="secondary">2.98km · 2시간</button><button id="buluExample2" type="button" class="secondary">4.65km · 1시간 19분</button></div></div>
+<p id="buluAutoStatus" class="muted" role="status">PC 자동 연동 확장 기능을 확인 중입니다.</p>
+  <details class="bulu-details" id="buluAutoHelp"><summary>휴대폰 자동 가져오기 설정 (최초 1회)</summary>
+    <p class="muted">Chrome에서 북마크를 하나 만들고 이름을 <b>산행코스 가져오기</b>로 바꿉니다. 아래 버튼으로 복사한 코드를 북마크의 URL 칸에 붙여넣고 저장하세요.</p>
+    <button id="buluBookmark" type="button" class="secondary">가져오기 북마크 코드 복사</button>
+    <p class="muted">공식 검색에서 코스를 선택한 뒤, 주소창에 북마크 이름을 검색해 해당 북마크를 누르면 현재 코스의 공개 수치가 공지로 돌아옵니다. 브라우저가 북마크 스크립트를 막으면 아래 직접 입력 또는 GPS 파일을 이용하세요.</p>
+    <p class="muted">PC는 함께 제공된 Chrome 확장 기능을 설치하면 코스 선택만으로 자동 등록됩니다.</p>
+  </details>
   <details class="bulu-details"><summary>원본 코스 링크 (선택)</summary>
     <label for="buluLink">两步路 공유 링크</label><input id="buluLink" type="url" placeholder="https://www.2bulu.com/…">
     <div class="bulu-actions"><button id="buluLinkSave" type="button" class="secondary">링크 저장</button><a id="buluOpen" class="bulu-link" target="_blank" rel="noopener noreferrer" hidden>원본 코스 열기 ↗</a></div>
   </details>
+  <details class="bulu-details"><summary>수동으로 가져오기 (대체 방법)</summary>
   <label for="buluWebText">코스 상세정보 붙여넣기</label>
   <textarea id="buluWebText" rows="4" placeholder="예: 2.98 km 总里程 · 01:59:30 运动耗时 · 198 m 最高海拔 · 119 m 累计爬升"></textarea>
   <div class="bulu-actions"><button id="buluPaste" type="button" class="secondary">클립보드 붙여넣기</button><button id="buluAnalyze" type="button">정보 자동 분석</button></div>
-  <p class="muted">PC: 기본정보를 드래그해 복사(Ctrl+C). 휴대폰: 길게 눌러 복사. 링크나 사진만으로는 자동 조회되지 않습니다.</p>
+  <p class="muted">PC: 기본정보를 드래그해 복사(Ctrl+C). 휴대폰: 길게 눌러 복사. 링크나 사진만으로는 자동 조회되지 않습니다.</p></details>
   <details id="buluFileDetails" class="bulu-details"><summary>GPS 파일로 가져오기 (선택)</summary>
   <label class="bulu-upload" for="buluFile"><strong>GPS 경로 파일 선택</strong><span>GPX · KML · KMZ</span></label>
   <input id="buluFile" type="file" accept=".gpx,.kml,.kmz,application/gpx+xml,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz">
@@ -128,6 +137,10 @@ body,input,select,textarea,button,#preview{font-family:var(--gb-font)}
   </div>
   <button id="buluApply" type="button" disabled>산행코스 정보에 적용</button>
   <p id="buluSaved" class="muted" aria-live="polite"></p>
+<div id="buluMediaActions" class="bulu-actions" hidden>
+<a id="buluSelectedCourse" class="bulu-link" target="_blank" rel="noopener noreferrer">산행코스 보기 ↗</a>
+<a id="buluSelectedVideo" class="bulu-link" target="_blank" rel="noopener noreferrer">산행코스 영상 검색 ↗</a>
+</div>
 </section>
 <h2 class="course-title">산행코스 정보</h2>
 <details style="margin:10px 0"><summary>자료 출처 및 확인사항</summary><p class="muted" id="courseStatus" aria-live="polite"></p><div id="courseSources" class="muted"></div></details>
@@ -155,7 +168,18 @@ body,input,select,textarea,button,#preview{font-family:var(--gb-font)}
 </details>
 <button id="driveCalc" type="button" class="secondary">자동차 거리 · 시간 조회</button>
 <p id="driveStatus" class="muted drive-status" aria-live="polite"></p>
-<p class="muted">바이두에서 산행코스 영상을 검색합니다.</p><div class="video-search"><a id="videoUrl" class="open-link" target="_blank" rel="noopener noreferrer">영상보기 ↗</a><div hidden id="videoKeyword"></div><button hidden id="copyKeyword" type="button">검색어 복사</button></div></div>
+<div class="video-search" aria-labelledby="routeMediaTitle">
+<h3 id="routeMediaTitle">산행코스 보기</h3>
+<p id="routeMediaName" class="muted" aria-live="polite"></p>
+<a id="selectedCourseUrl" class="open-link" target="_blank" rel="noopener noreferrer" hidden>산행코스 보기 ↗</a>
+<a id="videoUrl" class="open-link" target="_blank" rel="noopener noreferrer">산행코스 영상 검색 ↗</a>
+<p id="routeMediaStatus" class="muted"></p>
+<details id="routeVideoSettings" class="bulu-details" hidden><summary>해당 코스 영상 링크 등록 (선택)</summary>
+<label for="routeVideoInput">실제 영상 주소</label><input id="routeVideoInput" type="url" placeholder="https://…" autocomplete="off">
+<div class="bulu-actions"><button id="routeVideoSave" class="secondary" type="button">영상 링크 저장</button><button id="routeVideoClear" class="secondary" type="button">영상 링크 삭제</button></div>
+<p class="muted" id="routeVideoFeedback" role="status"></p>
+</details>
+<div hidden id="videoKeyword"></div><button hidden id="copyKeyword" type="button">검색어 복사</button></div></div>
 </section>
 <section class="card" id="result"><h2>위챗 공지 미리보기</h2><pre id="preview"></pre>
 <div class="notice-actions">
@@ -423,9 +447,8 @@ function update(){
  refreshDifficulty();
  const p=el('place').value.trim();const {a}=links(p);
  updateDrivePanel();showSources();syncTrackPanel();
- el('videoKeyword').textContent=p?p+' 登山路线':'';el('amap').href=p?a:'#';el('amapUrl').href=p?a:'#';el('amapUrl').textContent='지도열기 ↗';el('amapUrl').setAttribute('aria-disabled',String(!p));
- const video=p?'https://m.baidu.com/sf/vsearch?pd=video&word='+encodeURIComponent(p+' 登山路线 视频')+'&tn=vsearch&sa=vs_tab&ms=1&atn=index':'';
- el('videoUrl').href=video||'#';el('videoUrl').textContent='영상보기 ↗';el('videoUrl').setAttribute('aria-disabled',String(!p));
+ el('amap').href=p?a:'#';el('amapUrl').href=p?a:'#';el('amapUrl').textContent='지도열기 ↗';el('amapUrl').setAttribute('aria-disabled',String(!p));
+ const video=syncRouteMedia(p);
  const t=el('time').value.split(':');
  const tim=t.length===2?`${Number(t[0])<12?'오전':'오후'} ${Number(t[0])%12||12}시${t[1]==='00'?'':' '+t[1]+'분'}`:'미정';
  const title=qualifiedPlace(p);
@@ -586,9 +609,49 @@ const gpsMinutes=n=>n===null?'미확인':(n>=60?Math.floor(n/60)+'시간'+(n%60?
 function trackSourceLink(input){try{const u=new URL(input);if(u.protocol==='https:'&&!u.username&&!u.password&&(u.hostname==='2bulu.com'||u.hostname.endsWith('.2bulu.com')))return u.href;}catch{}return '';}
 let trackLinkStore=getStore('hiking2buluLinksV23',{});if(!trackLinkStore||typeof trackLinkStore!=='object'||Array.isArray(trackLinkStore))trackLinkStore={};
 let trakList=[],pendingTrack=null,trackFileName='',trackPlace='',trackReadSerial=0,trackUIKey=null;
+let routeVideoStore=getStore('hikingRouteVideosV26',{});
+if(!routeVideoStore||typeof routeVideoStore!=='object'||Array.isArray(routeVideoStore))routeVideoStore={};
+let routeMediaKey=null;
+function exactTrackLink(input){
+ const u=trackSourceLink(input);if(!u)return '';
+ try{const v=new URL(u);return ['2bulu.com','www.2bulu.com'].includes(v.hostname)&&/^\/track\/(?:t-[^/]+\.htm|track_detail\.htm)$/.test(v.pathname)&&(v.pathname!=='/track/track_detail.htm'||!!v.searchParams.get('trackId'))?u:'';}catch{return '';}
+}
+function safeVideoLink(raw){
+ try{const u=new URL(raw);return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch{return '';}
+}
+function appliedTrack(p){const m=currentMeta.track;return m&&m.place===placeKey(p)&&m.distanceText===el('distance').value?m:null;}
+function mediaKey(p,m){return m?JSON.stringify([placeKey(p),exactTrackLink(m.link)||String(m.name||''),m.distanceText]):'';}
+function syncRouteMedia(p){
+ const m=appliedTrack(p),source=m?exactTrackLink(m.link):'';
+ const key=mediaKey(p,m),direct=key?safeVideoLink(routeVideoStore[key]||''):'';
+ const name=m?String(m.name||'').trim().replace(/^【\s*步行\s*】\s*/,''):p;
+ const keyword=p?(m?(name&&name!=='两步路 웹 코스'&&/[\u3400-\u9fff]/.test(name)?name:p)+' 徒步 轨迹 视频':p+' 登山路线 视频'):'';
+ const video=direct||(keyword?'https://m.baidu.com/sf/vsearch?pd=video&word='+encodeURIComponent(keyword)+'&tn=vsearch&sa=vs_tab&ms=1&atn=index':'');
+ el('videoKeyword').textContent=keyword;
+ el('routeMediaName').textContent=m?'선택한 코스: '+name+' · '+m.distanceText:p?'선택한 코스가 없습니다. 코스를 등록하면 원본 경로와 연결됩니다.':'산행장소를 입력하세요.';
+ el('selectedCourseUrl').hidden=!source;el('selectedCourseUrl').href=source||'#';
+ el('videoUrl').href=video||'#';el('videoUrl').textContent=direct?'산행코스 영상 보기 ↗':'산행코스 영상 검색 ↗';el('videoUrl').setAttribute('aria-disabled',String(!video));
+ el('routeMediaStatus').textContent=direct?'등록한 영상 링크를 엽니다.':source?'산행코스 보기에서 선택한 원본 경로를 확인하세요. 两步路 앱에 궤적 영상(轨迹视频)이 제공되면 해당 화면에서 볼 수 있습니다. 영상 검색은 같은 코스명으로 검색하며 실제 영상 일치는 확인이 필요합니다.':'영상 검색은 산행장소명으로 검색합니다. 실제 코스 영상이 제공되지 않을 수 있습니다.';
+ el('routeVideoSettings').hidden=!m;
+ el('buluMediaActions').hidden=!m;el('buluSelectedCourse').hidden=!source;el('buluSelectedCourse').href=source||'#';el('buluSelectedVideo').href=video||'#';el('buluSelectedVideo').textContent=direct?'산행코스 영상 보기 ↗':'산행코스 영상 검색 ↗';
+ if(routeMediaKey!==key){routeMediaKey=key;el('routeVideoInput').value=direct;el('routeVideoFeedback').textContent='';}
+ return video;
+}
+function saveRouteVideo(clear=false){
+ const p=el('place').value.trim(),key=mediaKey(p,appliedTrack(p));
+ if(!key){el('routeVideoFeedback').textContent='먼저 코스를 등록하세요.';return;}
+ const url=clear?'':safeVideoLink(el('routeVideoInput').value.trim());
+ if(!clear&&!url){el('routeVideoFeedback').textContent='HTTPS 영상 주소를 확인하세요.';return;}
+ if(clear)delete routeVideoStore[key];else routeVideoStore[key]=url;
+ const ok=setStore('hikingRouteVideosV26',routeVideoStore);
+ el('routeVideoInput').value=url;update();
+ el('routeVideoFeedback').textContent=ok?(clear?'등록된 영상 링크를 삭제했습니다.':'이 코스의 영상 링크를 저장했습니다.'):'기기에 저장하지 못했습니다.';
+}
+
 function trackText(id,t){el(id).textContent=t;}
 function syncTrackPanel(){
  const p=el('place').value.trim(),key=placeKey(p);
+ el('buluVerifiedExamples').hidden=resolve(p)?.name!=='神丽峡';
  if(trackUIKey!==key){trackUIKey=key;trackReadSerial++;trakList=[];pendingTrack=null;trackFileName='';trackPlace='';el('buluFile').value='';el('buluWebText').value='';el('buluTracks').replaceChildren();el('buluTracksWrap').hidden=true;el('buluPreview').hidden=true;el('buluApply').disabled=true;el('buluStatus').textContent='';el('buluLink').value=trackLinkStore[key]||'';}
  const u=trackSourceLink(el('buluLink').value.trim());el('buluOpen').href=u||'https://www.2bulu.com/';el('buluOpen').hidden=!u;
  const m=currentMeta.track;el('buluSaved').textContent=m&&m.place===key&&el('distance').value===m.distanceText?'적용된 코스: '+m.name+' · '+m.distanceText+(m.ascent!==null?' · 누적 상승 '+m.ascent+'m':''):'';
@@ -609,7 +672,7 @@ function selectTrack(){
  }catch(e){trackText('buluStatus','분석 실패: '+e.message);}
 }
 async function readTrackFile(){
- const file=el('buluFile').files[0];if(!file)return;el('buluWebText').value='';const serial=++trackReadSerial,p=placeKey(el('place').value.trim());trakList=[];pendingTrack=null;el('buluApply').disabled=true;el('buluPreview').hidden=true;el('buluTracksWrap').hidden=true;
+ const file=el('buluFile').files[0];if(!file)return;el('buluWebText').value='';el('buluLink').value='';syncTrackPanel();const serial=++trackReadSerial,p=placeKey(el('place').value.trim());trakList=[];pendingTrack=null;el('buluApply').disabled=true;el('buluPreview').hidden=true;el('buluTracksWrap').hidden=true;
  if(!p){trackText('buluStatus','먼저 산행장소를 입력하세요.');el('buluFile').value='';return;}
  trackText('buluStatus','경로 파일 분석 중…');
  try{let xml;if(/\.kmz$/i.test(file.name))xml=await extractKMZ(file);else if(/\.(gpx|kml)$/i.test(file.name)){if(file.size>TRACK_LIMIT)throw Error('GPX/KML은 16MB 이하만 지원합니다.');xml=await file.text();}else throw Error('GPX, KML, KMZ 파일을 선택하세요.');
@@ -617,10 +680,13 @@ async function readTrackFile(){
   trakList=result;trackPlace=p;trackFileName=file.name;el('buluTracks').replaceChildren();result.forEach((t,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=t.name+' · 코스 '+(i+1);el('buluTracks').appendChild(o);});el('buluTracks').value='0';el('buluTracksWrap').hidden=result.length===1;selectTrack();
  }catch(e){if(serial===trackReadSerial)trackText('buluStatus','가져오기 실패: '+e.message);}
 }
-function applyGpsTrack(){
+function applyGpsTrack(automatic=false){
  const m=pendingTrack,key=placeKey(el('place').value);if(!m||trackPlace!==key){trackText('buluStatus','현재 산행장소의 경로 파일을 다시 선택하세요.');return;}
- if(!confirm('현재 산행장소와 선택한 코스가 일치합니까? 거리·시간·해발·난이도를 교체합니다.'))return;
- const u=trackSourceLink(el('buluLink').value.trim());if(u){trackLinkStore[key]=u;setStore('hiking2buluLinksV23',trackLinkStore);}const d=m.source==='web'?m.km+'km (기록)':'약 '+Number(m.km.toFixed(m.km<1?2:1))+'km (GPS)';
+ if(automatic!==true&&!confirm('현재 산행장소와 선택한 코스가 일치합니까? 거리·시간·해발·난이도를 교체합니다.'))return;
+ let u=trackSourceLink(el('buluLink').value.trim());
+ const prev=currentMeta.track;
+ if(automatic!==true&&m.source==='web'&&!m.link&&prev?.link===u&&prev.name!==m.name)u='';
+ if(u){trackLinkStore[key]=u;setStore('hiking2buluLinksV23',trackLinkStore);}else{el('buluLink').value='';delete trackLinkStore[key];setStore('hiking2buluLinksV23',trackLinkStore);}const d=m.source==='web'?m.km+'km (기록)':'약 '+Number(m.km.toFixed(m.km<1?2:1))+'km (GPS)';
  el('distance').value=d;el('duration').value=m.mins!==null?gpsMinutes(m.mins)+' (기록)':m.planned!==null?'약 '+gpsMinutes(m.planned)+' (추정)':missing;el('altitude').value=m.max===null?missing:m.max+'m';el('difficulty').value=m.grade==='확인 필요'?'확인 필요 (GPS 고도·노면 등)':m.grade+' (GPS 추정)';el('steps').value='';
  currentMeta={...currentMeta,track:{place:key,name:m.name,ascent:m.ascent,distanceText:d,altitudeText:el('altitude').value,link:u},note:(m.source==='web'?'사용자가 복사한 两步路 공개 코스 기록 기준. ':'사용자가 선택한 GPS 파일 기준. ')+'실제 기록 시간은 개인차가 있고, 추정 시간은 거리·상승고도 기반입니다. 최고 기록 고도는 정상 해발이 아닐 수 있습니다. 기존 등산로 특징·주소는 별도 참고 자료입니다.',sources:u?[['两步路 원본 코스',u],...sourceList(currentMeta.sources)].filter((v,i,a)=>a.findIndex(x=>x[1]===v[1])===i):sourceList(currentMeta.sources)};
  saveCurrent();update();trackText('buluStatus','산행코스 정보와 위챗 공지에 반영했습니다. 고덕지도 차량 목적지는 변경하지 않았습니다.');
@@ -697,10 +763,11 @@ function initBulu(){
  el('buluLinkSave').onclick=()=>{const p=placeKey(el('place').value),value=el('buluLink').value.trim(),u=trackSourceLink(value);if(!p||value&&!u){trackText('buluStatus','산행장소와 HTTPS 两步路 공유 링크(2bulu.com)를 확인하세요.');return;}if(u)trackLinkStore[p]=u;else delete trackLinkStore[p];const ok=setStore('hiking2buluLinksV23',trackLinkStore);syncTrackPanel();trackText('buluStatus',ok?'원본 코스 링크 저장 완료.':'이 기기에 링크를 저장할 수 없습니다.');};
  el('buluLink').addEventListener('input',()=>{const u=trackSourceLink(el('buluLink').value.trim());el('buluOpen').href=u||'https://www.2bulu.com/';el('buluOpen').hidden=!u;});
  el('buluCopyStart').onclick=async()=>{if(!pendingTrack)return;try{await copyText(el('buluStart').textContent);trackText('buluStatus','GPS 원본 좌표 복사 완료. 고덕지도 좌표계와 다를 수 있어 차량 목적지에는 자동 입력하지 않습니다.');}catch{trackText('buluStatus','좌표 복사 실패: 화면의 좌표를 직접 복사하세요.');}};
- el('buluFile').addEventListener('change',readTrackFile);el('buluTracks').addEventListener('change',selectTrack);el('buluApply').onclick=applyGpsTrack;
+ el('buluFile').addEventListener('change',readTrackFile);el('buluTracks').addEventListener('change',selectTrack);el('buluApply').onclick=()=>applyGpsTrack();
 }
 
 initBulu();
+el('routeVideoSave').onclick=()=>saveRouteVideo(false);el('routeVideoClear').onclick=()=>saveRouteVideo(true);
 let saved=getStore('hikingNoticeDraft',null);
 if(saved){['place','date','time','meeting','coords','ko'].forEach(id=>{if(saved[id]!=null)el(id).value=saved[id]});}
 fillCourse(el('place').value);
@@ -915,4 +982,79 @@ el('saveNoticeImage').onclick=saveNoticeImage;
 el('shareNoticeImage').onclick=shareNoticeImage;
 
 update();
+
+// V25 bridge: no cross-origin fetch or credentials. Only user-visible public fields.
+const buluBookmarkCode="javascript:(()=>{function readBuluPublic(){ const host=location.hostname, path=location.pathname; if(!['www.2bulu.com','2bulu.com'].includes(host)||!(/^\\/track\\/(?:t-[^/]+\\.htm|track_detail\\.htm)$/.test(path)))return null; const title=document.querySelector('#mapPannel h2')||document.querySelector('#mapPannel h1'); const box=document.querySelector('#biaozhu1'); const name=(title?.innerText||'').trim(); const raw=(box?.innerText||'').trim(); if(!/【\\s*步行\\s*】/.test(name)||!raw||!/(总里程|总距离)/.test(raw)||!/(运动耗时|运动用时|总耗时)/.test(raw))return null; const start=raw.search(/\\d+(?:\\.\\d+)?\\s*(?:km|公里|千米)/i); if(start<0)return null; const stop=raw.search(/累计爬升|累计上升|累计升高/); const metrics=stop>=start?raw.slice(start,stop+raw.slice(stop).match(/^(?:累计爬升|累计上升|累计升高)/)[0].length):raw.slice(start).split(/标签[:：]|周边轨迹/)[0]; return {name:name.slice(0,180),text:(name+'\\n'+metrics).slice(0,3000),link:location.href.split('#')[0]}; };const p=readBuluPublic();if(!p){alert('两步路 도보 코스 상세 페이지의 기본정보가 표시된 뒤 다시 누르세요.');return;}location.href='https://jinhua-hiking.onrender.com/notice.html#bulu25='+encodeURIComponent(JSON.stringify(p));})()";
+let buluExtensionReady=false;
+const buluAutoKey='hikingBuluAutoV25';
+function startBuluAuto(){
+ const p=el('place').value.trim();if(!p){trackText('buluStatus','먼저 산행장소를 입력하세요.');return;}
+ const nonce=(typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
+ const session={nonce,place:placeKey(p),keyword:buluSearchKeyword(p),until:Date.now()+30*60000};
+ if(!setStore(buluAutoKey,session)){trackText('buluAutoStatus','브라우저 저장이 차단되어 자동 연결할 수 없습니다. 수동 가져오기를 이용하세요.');return;}
+ const url=buluWebSearchUrl(p);
+ if(buluExtensionReady&&location.origin==='https://jinhua-hiking.onrender.com'){
+  window.postMessage({channel:'jinhua-v25-page',type:'START',url,nonce},location.origin);
+  trackText('buluAutoStatus','검색을 시작합니다. 원하는 도보 코스를 선택하면 자동 등록됩니다.');
+ }else{
+  window.open(url,'_blank','noopener,noreferrer');
+  trackText('buluAutoStatus','원하는 코스 선택 후 저장한 ‘산행코스 가져오기’ 북마크를 누르세요.');
+ }
+}
+function receiveBuluAuto(payload,nonce){
+ const session=getStore(buluAutoKey,null),p=el('place').value.trim();
+ if(!payload||typeof payload.text!=='string'||typeof payload.name!=='string'||payload.text.length>3000||payload.name.length>180)return false;
+ const u=trackSourceLink(payload.link);
+ if(!u||!/^\/track\/(?:t-[^/]+\.htm|track_detail\.htm)$/.test(new URL(u).pathname))return false;
+ if(!p||!session||session.until<Date.now()||session.place!==placeKey(p)||(nonce&&nonce!==session.nonce)){
+  trackText('buluAutoStatus','기존 산행장소와 검색 세션이 일치하지 않습니다. 현재 장소에서 다시 코스 검색을 시작하세요.');return false;
+ }
+ try{parseBuluText(payload.text);}catch(e){trackText('buluAutoStatus','자동 분석 실패: '+e.message);return false;}
+ const check=norm(session.keyword),name=norm(payload.name);
+ el('buluWebText').value=payload.text;el('buluLink').value=u;
+ showWebTrack();
+ if(!pendingTrack){trackText('buluAutoStatus','기본정보를 분석하지 못했습니다.');return false;}
+ pendingTrack.name=payload.name.replace(/^【\s*步行\s*】\s*/,'').slice(0,100);
+ // Do not replace a different destination just because a link was opened.
+ if(!check||!name.includes(check)){
+  trackText('buluAutoStatus','코스 이름이 현재 산행장소와 정확히 일치하지 않습니다. 확인 후 아래 적용 버튼을 누르세요.');
+  return false;
+ }
+ applyGpsTrack(true);
+ trackText('buluAutoStatus','자동 등록 완료 · '+pendingTrack.name+' · '+pendingTrack.km+'km · '+gpsMinutes(pendingTrack.mins));
+ return true;
+}
+function applyVerifiedBulu(i){
+ const p=el('place').value.trim();
+ if(resolve(p)?.name!=='神丽峡')return;
+ const records=[
+ {name:'【步行】 金华浦江神丽峡',text:'【步行】 金华浦江神丽峡\n2.98 km 总里程\n01:59:30 运动耗时\n198 m 最高海拔\n119 m 累计爬升',link:'https://www.2bulu.com/track/t-Zu3iIaaer3Pp%252FR2KBg5Tzw%253D%253D.htm'},
+ {name:'【步行】 金华浦江神丽峡AAAA级景区 2026-05-05',text:'【步行】 金华浦江神丽峡AAAA级景区 2026-05-05\n4.65 km 总里程\n01:18:36 运动耗时\n214 m 最高海拔\n163 m 累计爬升',link:'https://www.2bulu.com/track/t-vAy3MjMw72np%252FR2KBg5Tzw%253D%253D.htm'}
+ ];
+ const m=records[i];if(!m)return;el('buluWebText').value=m.text;el('buluLink').value=m.link;showWebTrack();if(pendingTrack){applyGpsTrack(true);trackText('buluAutoStatus','확인된 실제 코스 기록을 등록했습니다.');}
+}
+function initBuluAuto(){
+ el('buluExample1').onclick=()=>applyVerifiedBulu(0);
+ el('buluExample2').onclick=()=>applyVerifiedBulu(1);
+ el('buluSearch').onclick=startBuluAuto;
+ el('buluBookmark').onclick=async()=>{try{await copyText(buluBookmarkCode);trackText('buluAutoStatus','북마크 코드 복사 완료. Chrome 북마크 URL에 붙여넣고 저장하세요.');}catch{trackText('buluAutoStatus','코드 복사에 실패했습니다. PC 확장 기능 또는 수동 가져오기를 이용하세요.');}};
+ window.addEventListener('message',e=>{
+  if(e.source!==window||e.origin!==location.origin||e.data?.channel!=='jinhua-v25-extension')return;
+  const m=e.data;
+  if(m.type==='READY'){buluExtensionReady=true;trackText('buluAutoStatus','PC 자동 연결 완료. 코스 검색 후 하나를 선택하면 자동 등록됩니다.');}
+  else if(m.type==='ROUTE')receiveBuluAuto(m.payload,m.nonce);
+  else if(m.type==='ERROR')trackText('buluAutoStatus',m.error||'확장 기능 연결 실패. 수동 가져오기를 이용하세요.');
+ });
+ if(location.origin==='https://jinhua-hiking.onrender.com')window.postMessage({channel:'jinhua-v25-page',type:'PING'},location.origin);
+ setTimeout(()=>{if(!buluExtensionReady&&!location.hash.startsWith('#bulu25=')&&el('buluAutoStatus').textContent==='PC 자동 연동 확장 기능을 확인 중입니다.')trackText('buluAutoStatus','휴대폰: 최초 1회 북마크 설정 · PC: 확장 기능 설치 후 자동 등록');},1200);
+ if(location.hash.startsWith('#bulu25=')){
+  const raw=location.hash.slice(8);
+  // Remove the fragment from history; never send it to the server.
+  try{historyReplaceBulu();if(raw.length>12000)throw Error('가져온 정보가 너무 큽니다.');receiveBuluAuto(JSON.parse(decodeURIComponent(raw)),null);}
+  catch(e){trackText('buluAutoStatus','가져오기 실패: '+e.message);}
+ }
+}
+function historyReplaceBulu(){window.history.replaceState(null,'',location.pathname+location.search);}
+
+initBuluAuto();
 </script></body></html>

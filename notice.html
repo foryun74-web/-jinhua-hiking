@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#184d36"><title>주말 산행 공지 작성 · V14</title>
+<meta name="theme-color" content="#184d36"><title>주말 산행 공지 작성 · V15</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f3;color:#173e2d;font:17px/1.5 system-ui,sans-serif}
 header{background:#184d36;color:white;padding:23px 18px}h1{font-size:23px;margin:0}
@@ -19,8 +19,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.7 system-ui,sans-ser
 details{border:1px solid #d4e1d8;padding:12px;border-radius:10px}summary{cursor:pointer;font-size:15px;font-weight:700}#courseSources a{display:block;overflow-wrap:anywhere}button:disabled{opacity:.6;cursor:wait}.course-title{font-size:18px;margin:24px 0 4px;border-top:1px solid #cbd8cf;padding-top:18px}.course-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.course-fields input{padding:11px}.course-fields label{font-size:15px}.course-fields>div{min-width:0}textarea{resize:vertical;min-height:76px}.video-search{margin-top:22px;padding-top:16px;border-top:1px solid #cbd8cf}
 .open-link{display:block;text-align:center;text-decoration:none;background:#184d36;color:#fff;font-weight:750;border-radius:10px;padding:13px 16px;margin:10px 0;min-height:46px}.open-link[aria-disabled="true"]{opacity:.45;pointer-events:none}.preview-link{display:inline-block;text-decoration:none;color:#176a46;background:#e6f0e9;border:1px solid #cbd8cf;border-radius:8px;padding:7px 14px;font-weight:700;margin:3px 0}
 .drive-grid{display:grid;grid-template-columns:minmax(95px,.85fr) minmax(0,1.15fr);gap:10px;align-items:stretch;margin:10px 0}.drive-grid .open-link{display:flex;align-items:center;justify-content:center;margin:0}.drive-summary{background:#fff;border:1px solid #cbd8cf;border-radius:10px;padding:10px;min-width:0;overflow-wrap:anywhere;font-size:14px;display:flex;flex-direction:column;justify-content:center}.drive-summary strong{color:#184d36;font-size:16px}.drive-settings{margin:10px 0}.drive-settings input{font-size:15px}.drive-settings p{margin:8px 0}.drive-status{margin:8px 0;overflow-wrap:anywhere}.drive-route-label{font-size:13px;color:#637569;overflow-wrap:anywhere}
+.drive-entry{padding:14px;margin-top:16px;background:#f0f6f1;border:1px solid #ceded2;border-radius:12px}.drive-entry>strong{display:block;font-size:17px}.drive-entry-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.drive-entry-fields label{font-size:14px;margin-top:9px}.drive-entry-fields input{background:#fff;padding:12px}.drive-entry button{margin-top:10px}.drive-entry p{margin:8px 0 0}
 </style></head>
-<body><header><h1>주말 산행 공지 작성</h1><div>진짜 산에 가는 사람들 <small style="opacity:.8">· V14</small></div></header>
+<body><header><h1>주말 산행 공지 작성</h1><div>진짜 산에 가는 사람들 <small style="opacity:.8">· V15</small></div></header>
 <main><p><a href="./">← 등산코스 130선으로 돌아가기</a></p>
 <section class="card">
 <label for="place">산행장소 (중국어)</label>
@@ -52,6 +53,16 @@ details{border:1px solid #d4e1d8;padding:12px;border-radius:10px}summary{cursor:
 
 </div>
 <label for="meeting">집합장소</label><input id="meeting" value="첸청 68동">
+<section class="drive-entry" aria-label="차량이동">
+<strong>차량이동 (편도)</strong>
+<div class="drive-entry-fields">
+<div><label for="driveKm">이동거리 (km)</label><input id="driveKm" type="number" inputmode="decimal" min="0" max="10000" step="0.1" placeholder="거리 입력"></div>
+<div><label for="driveMinutes">예상 시간 (분)</label><input id="driveMinutes" type="number" inputmode="numeric" min="0" max="14400" step="1" placeholder="시간 입력"></div>
+</div>
+<button id="driveCalcTop" type="button" class="secondary">고덕지도 거리 · 시간 조회</button>
+<p id="driveFieldStatus" class="muted" aria-live="polite"></p>
+<p class="muted">자동 조회가 안 되면 직접 입력하세요. 두 값이 모두 입력되면 위챗 공지에 표시됩니다.</p>
+</section>
 <h2 class="course-title">산행코스 정보</h2>
 <details style="margin:10px 0"><summary>자료 출처 및 확인사항</summary><p class="muted" id="courseStatus" aria-live="polite"></p><div id="courseSources" class="muted"></div></details>
 <div class="course-fields">
@@ -216,7 +227,7 @@ function makeShareLink(p){
 let driveResult=null, driveKey="", driveRequest=0, driveController=null;
 const DEFAULT_MEETING='첸청 68동', DEFAULT_ORIGIN='浙江省义乌市江东街道前成小区68栋';
 let originInfo=getStore('hikingOriginV6',{meeting:DEFAULT_MEETING,address:DEFAULT_ORIGIN,coords:''});
-let driveNote='';
+let driveNote='',driveSource='';
 function driveInputs(){
  return {origin_address:el('originAddress').value.trim(),origin_coords:el('originCoords').value.trim(),destination:(el('destination').value.trim()===missing?'':el('destination').value.trim())||el('place').value.trim(),destination_coords:el('coords').value.trim(),destination_address:el('address').value.trim()};
 }
@@ -228,16 +239,32 @@ function driveText(){
  const t=minutes<60?(minutes===0?'1분 미만':minutes+'분'):(Math.floor(minutes/60)+'시간'+(minutes%60?' '+(minutes%60)+'분':''));
  return '약 '+km+'km · '+t;
 }
+function clearDriveFields(){
+ el('driveKm').value='';el('driveMinutes').value='';driveSource='';
+}
+function manualDrive(){
+ driveRequest++;driveController?.abort();el('driveCalc').disabled=false;
+ const km=el('driveKm').value.trim(), mins=el('driveMinutes').value.trim();
+ const distance=Number(km),time=Number(mins);
+ driveKey=currentDriveKey();driveSource='manual';driveResult=null;
+ if(el('place').value.trim()&&km&&mins&&Number.isFinite(distance)&&Number.isInteger(time)&&distance>=0&&distance<=10000&&time>=0&&time<=14400){
+  driveResult={distance_m:Math.round(distance*1000),duration_s:time*60};
+  driveNote='직접 입력 완료 · 위챗 공지에 자동 반영됩니다.';
+ }else driveNote='이동거리(km)와 예상 시간(분)을 모두 입력하세요.';
+ update();
+}
 function updateDrivePanel(){
  if(driveKey&&driveKey!==currentDriveKey()){
-  driveResult=null;driveKey='';driveRequest++;driveController?.abort();el('driveCalc').disabled=false;driveNote='';
+  driveResult=null;driveKey='';driveRequest++;driveController?.abort();el('driveCalc').disabled=false;driveNote='';clearDriveFields();
  }
  const input=driveInputs(),text=driveText();
  el('driveSummary').textContent=text||'미조회';
  el('driveRouteLabel').textContent=(el('meeting').value.trim()||'출발지 미정')+' → '+(input.destination||'목적지 미정');
  const status=driveNote||(text?'고덕지도 조회 기준 · 교통상황에 따라 달라질 수 있습니다.':(!input.origin_address&&!input.origin_coords?'출발지의 정확한 중국어 주소 또는 좌표를 먼저 등록하세요.':!config.url||!config.code?'지도 API 연결 설정에서 서버 주소와 접속 코드를 저장하세요.':'산행지 검색 완료 시 자동차 경로도 자동 계산합니다.'));
  el('driveStatus').textContent=status;
- el('searchDriveStatus').textContent=text?'🚗 차량이동 : '+text+' (예상 · 고덕지도)':status;
+ el('searchDriveStatus').textContent=text?'🚗 차량이동 : '+text+' ('+(driveSource==='manual'?'직접 입력':'예상 · 고덕지도')+')':status;
+ el('driveFieldStatus').textContent=text?'차량이동 : '+text+' ('+(driveSource==='manual'?'직접 입력':'고덕지도 조회')+') · '+status:'차량이동 : 미조회 · '+status;
+ el('driveCalcTop').disabled=el('driveCalc').disabled;
  el('search').disabled=el('driveCalc').disabled;
 }
 async function calculateDrive(){
@@ -246,13 +273,13 @@ async function calculateDrive(){
  if(!inputs.origin_address&&!inputs.origin_coords){driveNote='출발지의 정확한 중국어 주소 또는 좌표를 등록하세요.';update();return;}
  if(!config.url||!config.code){driveNote='지도 API 연결 설정에서 서버 주소와 HIKING_SEARCH_CODE를 저장하세요.';el('onlineOptions').open=true;update();return;}
  driveController?.abort();const serial=++driveRequest;driveController=new AbortController();const c=driveController;
- driveResult=null;driveKey=key;driveNote='고덕지도 자동차 경로 계산 중…';el('driveCalc').disabled=true;update();
+ const keepManual=driveSource==='manual'&&driveKey===key; if(!keepManual){driveResult=null;clearDriveFields();}driveKey=key;driveNote='고덕지도 자동차 경로 계산 중…';el('driveCalc').disabled=true;update();
  const timer=setTimeout(()=>c.abort(),150000);
  try{
   const r=await postSearch('drive',inputs,c.signal);
   if(serial!==driveRequest||key!==currentDriveKey())return;
   if(!Number.isFinite(r.distance_m)||!Number.isFinite(r.duration_s)||r.distance_m<0||r.duration_s<0)throw Error('유효한 거리와 시간이 반환되지 않았습니다.');
-  driveResult=r;driveNote='고덕지도 조회 기준 · 위치: '+(r.origin_label||'출발지')+' → '+(r.destination_label||'목적지')+' · 교통상황에 따라 달라질 수 있습니다.';
+  driveResult=r;driveSource='auto';el('driveKm').value=(r.distance_m/1000).toFixed(1).replace(/\.0$/,'');el('driveMinutes').value=String(Math.round(r.duration_s/60));driveNote='고덕지도 조회 기준 · 위치: '+(r.origin_label||'출발지')+' → '+(r.destination_label||'목적지')+' · 교통상황에 따라 달라질 수 있습니다.';
  }catch(e){if(serial===driveRequest)driveNote='조회 실패: '+(e.name==='AbortError'?'응답 시간 초과':e.message);}
  finally{clearTimeout(timer);if(serial===driveRequest){el('driveCalc').disabled=false;update();}}
 }
@@ -308,7 +335,7 @@ ${courseMessage()}🌿 함께 걷고, 웃고, 건강하게!`;
   }
   const newline=document.createElement('span');newline.textContent='\n';preview.appendChild(newline);
  }
- try{localStorage.setItem('hikingNoticeDraft',JSON.stringify({...Object.fromEntries(ids.map(id=>[id,el(id).value])),courseVersion:4,courseMeta:currentMeta}));}catch(e){}
+ try{localStorage.setItem('hikingNoticeDraft',JSON.stringify({...Object.fromEntries(ids.map(id=>[id,el(id).value])),courseVersion:4,courseMeta:currentMeta,manualDrive:driveSource==='manual'&&driveResult&&driveKey===currentDriveKey()?{key:driveKey,km:el('driveKm').value,mins:el('driveMinutes').value}:null}));}catch(e){}
 }
 let controller=null;
 function connectionText(){
@@ -382,12 +409,14 @@ if(driveMeeting===DEFAULT_MEETING){
  el('originAddress').value=originInfo.address||'';el('originCoords').value=originInfo.coords||'';
 }else{el('originAddress').value='';el('originCoords').value='';}
 el('driveCalc').onclick=calculateDrive;
+el('driveCalcTop').onclick=calculateDrive;
+for(const id of ['driveKm','driveMinutes'])el(id).addEventListener('input',manualDrive);
 el('saveOrigin').onclick=()=>{saveOriginInfo();calculateDrive();};
 for(const id of ['originAddress','originCoords'])el(id).addEventListener('input',()=>{saveOriginInfo();driveNote='';update();});
 
 el('apiUrl').value=config.url||'';el('apiCode').value=config.code||'';connectionText();el('checkApi').onclick=checkApi;el('onlineCourse').onclick=searchOnlineCourse;
 for(const x of [...new Set(catalog.map(x=>x.name))]){const option=document.createElement('option');option.value=x;el('mountains').appendChild(option);}
-el('saveApi').onclick=()=>{try{const u=el('apiUrl').value.trim();if(u){const url=new URL(u);if(url.protocol!=='https:'||url.username||url.password)throw Error('HTTPS 서버 주소만 가능합니다.');config={url:url.origin,code:el('apiCode').value.trim()};}else config={};setStore('hikingOnlineConfigV3',config);requestCounter++;controller?.abort();el('onlineCourse').disabled=false;driveResult=null;driveKey='';driveNote='';driveRequest++;driveController?.abort();el('driveCalc').disabled=false;update();connectionText();el('searchStatus').textContent=u?'검색 서버 설정 저장 완료. 장소 검색 버튼을 누르세요.':'온라인 검색 연결 해제.';}catch(e){el('searchStatus').textContent=e.message;}};
+el('saveApi').onclick=()=>{try{const u=el('apiUrl').value.trim();if(u){const url=new URL(u);if(url.protocol!=='https:'||url.username||url.password)throw Error('HTTPS 서버 주소만 가능합니다.');config={url:url.origin,code:el('apiCode').value.trim()};}else config={};setStore('hikingOnlineConfigV3',config);requestCounter++;controller?.abort();el('onlineCourse').disabled=false;if(driveSource!=='manual'){driveResult=null;driveKey='';clearDriveFields();}driveNote='';driveRequest++;driveController?.abort();el('driveCalc').disabled=false;update();connectionText();el('searchStatus').textContent=u?'검색 서버 설정 저장 완료. 장소 검색 버튼을 누르세요.':'온라인 검색 연결 해제.';}catch(e){el('searchStatus').textContent=e.message;}};
 el('saveCourse').onclick=()=>{el('searchStatus').textContent=saveCurrent()?'현재 장소 정보를 이 기기에 저장했습니다.':'저장하지 못했습니다.';};
 el('promptCopy').onclick=async()=>{const p=el('place').value.trim();if(!p)return;await copyText(researchPrompt(p));el('searchStatus').textContent='조사 요청을 복사했습니다. ChatGPT에 붙여넣고 JSON 결과를 가져오세요.';};
 el('importCourse').onclick=()=>{try{const raw=el('importText').value.trim().replace(/^```(?:json)?\s*/i,'').replace(/```$/,'');acceptData(JSON.parse(raw),el('place').value.trim());el('searchStatus').textContent='조사 결과를 불러왔습니다.';el('importText').value='';}catch(e){el('searchStatus').textContent='불러오기 실패: '+e.message;}};
@@ -396,6 +425,9 @@ try{if(!localStorage.getItem('hikingTime11Migration')){if(el('time').value==='11
 if(!el('date').value){const d=nextSaturday();el('date').value=fmtDate(d);const f=new Date(d);f.setDate(f.getDate()-1);}
 ids.forEach(id=>el(id).addEventListener('input',()=>{if(id==='meeting'&&el('meeting').value.trim()!==driveMeeting){driveMeeting=el('meeting').value.trim();el('originAddress').value=driveMeeting===DEFAULT_MEETING?DEFAULT_ORIGIN:'';el('originCoords').value='';saveOriginInfo();driveNote='';}if(id==='place'&&el('place').value.trim()!==activePlace){activePlace=el('place').value.trim();requestCounter++;controller?.abort();el('onlineCourse').disabled=false;el('onlineCourseStatus').textContent='OpenAI API를 설정한 경우에만 사용하세요.';el('search').disabled=false;el('coords').value='';fillCourse(activePlace);el('searchStatus').textContent='장소가 변경되었습니다. 검색 완료 버튼으로 최신 정보를 검색하세요.';}update();}));
 el('search').addEventListener('click',autofill);
+if(saved?.manualDrive?.key===currentDriveKey()){
+ el('driveKm').value=saved.manualDrive.km;el('driveMinutes').value=saved.manualDrive.mins;manualDrive();
+}
 el('copyKeyword').addEventListener('click',async()=>{const word=el('videoKeyword').textContent;try{await navigator.clipboard.writeText(word);el('searchStatus').textContent='산행코스 검색어를 복사했습니다.';}catch(e){const ta=document.createElement('textarea');ta.value=word;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();el('searchStatus').textContent='검색어 복사를 시도했습니다.';}});
 el('copy').onclick=async()=>{
  try{await navigator.clipboard.writeText(noticeCopyText);el('status').textContent='공지 복사 완료. 위챗에 붙여넣으세요.';}

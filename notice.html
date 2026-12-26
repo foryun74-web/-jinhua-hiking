@@ -80,7 +80,7 @@ details{border:1px solid #d4e1d8;padding:12px;border-radius:10px}summary{cursor:
 <section class="card" id="result"><h2>위챗 공지 미리보기</h2><pre id="preview"></pre>
 <button id="copyDirect" type="button">공지 전체 복사</button>
 <button id="copy" type="button" class="secondary">공지 복사</button>
-<p class="muted" id="status" aria-live="polite">공지 전체 복사는 지도·영상 링크를 각각 포함합니다. 긴 주소가 불편하면 짧은 링크를 선택하세요.</p></section>
+<p class="muted" id="status" aria-live="polite">공지 내용을 복사하여 위챗에 붙여넣으세요.</p></section>
 </main>
 <script>
 const courseIds=['altitude','distance','duration','difficulty','steps','fee','trail','route','destination','address'];
@@ -174,10 +174,19 @@ function acceptData(result,p,online=false){
 function researchPrompt(p){
  return '중국 등산지 '+p+'의 정확한 위치를 검색해 주세요. 동명이 있으면 저장성 금화시 인근을 우선하되 확정 불가하면 확인 필요로 표시하고, 허용된 공개 탐방로만 추천하세요. 해발, 왕복/순환 거리, 소요시간, 난이도, 계단, 입장료, 등산로, 추천 경로, 내비게이션 목적지와 중국어 주소를 출처와 함께 조사해 주세요. 확인하지 못한 값은 반드시 "확인 필요". JSON만 반환: '+JSON.stringify({place:p,ko:'',altitude:'',distance:'',duration:'',difficulty:'',steps:'',fee:'',trail:'',route:'',destination:'',address:'',sources:[['출처 제목','https://...']]})+' . 수치와 코스가 같은 구간인지 확인하고, 추정값은 표시하세요. 어려운 한자식 번역 대신 쉬운 한국어를 사용하세요. 기본정보는 가능한 한 짧게 쓰되 미확인·과거 요금·거리 범위를 꼭 남겨 주세요.';
 }
+function noticeField(id,value){
+ let v=compactField(id,value);
+ if(id==='distance')v=v.replace(/옛길 구간/g,'옛길').replace(/\s*\((?:왕복 미확인|왕복 거리 미확인)\)/g,'');
+ if(id==='duration')v=v.replace(/\s*\(후기 기준\)/g,'');
+ if(id==='difficulty')v=v.replace(/\s*\(추천\)/g,'');
+ if(id==='fee')v=v.replace(/^성인\s+/,'').replace(/\(과거 요금·현재 미확인\)|\(현재 요금 미확인\)/g,'(미확인)');
+ if(id==='trail')v=v.replace(/옛 산길/g,'옛길');
+ return v;
+}
 function courseMessage(){
- const rows=[['해발','altitude'],['거리','distance'],['시간','duration'],['난이도','difficulty'],['입장료','fee'],['특징','trail']].filter(([,id])=>{const v=el(id).value.trim();return v&&v!==missing&&!(id==='altitude'&&/미확인|확인 필요/.test(v));}).map(([label,id])=>'▸ '+label+' : '+compactField(id,el(id).value));
+ const rows=[['해발','altitude'],['거리','distance'],['시간','duration'],['난이도','difficulty'],['입장료','fee'],['특징','trail']].filter(([,id])=>{const v=el(id).value.trim();return v&&v!==missing&&!(id==='altitude'&&/미확인|확인 필요/.test(v));}).map(([label,id])=>'▸ '+label+' : '+noticeField(id,el(id).value));
  const lines=[];
- if(rows.length)lines.push('🥾 산행코스 기본 정보','',...rows);
+ if(rows.length)lines.push('🥾 산행코스 정보','',...rows);
  return lines.length?lines.join('\n')+'\n\n':'';
 }
 const el=id=>document.getElementById(id);
@@ -270,16 +279,17 @@ function update(){
  el('videoUrl').href=video||'#';el('videoUrl').textContent='영상보기 ↗';el('videoUrl').setAttribute('aria-disabled',String(!p));
  const t=el('time').value.split(':');
  const tim=t.length===2?`${Number(t[0])<12?'오전':'오후'} ${Number(t[0])%12||12}시${t[1]==='00'?'':' '+t[1]+'분'}`:'미정';
- const title=qualifiedPlace(p)+(el('ko').value.trim()?` (${el('ko').value.trim()})`:'');
+ const title=qualifiedPlace(p);
  const msg=`⛰️ 진짜 산에 가는 사람들 ⛰️
 
-📢 ${day(el('date').value)} 주말 산행 공지
+📢 ${day(el('date').value)} 산행 공지
 
-▸ 산행장소 : ${title}
+▸ 산행장소
+    ${title}
 ▸ 집합시간 : ${tim}
 ▸ 집합장소 : ${el('meeting').value}${driveText()?'\n▸ 목적지 예상 도착시간 : '+driveText()+' 소요':''}
 
-${courseMessage()}🌿 함께 걷고, 함께 웃고, 함께 건강하게!`;
+${courseMessage()}🌿 함께 걷고, 웃고, 건강하게!`;
  directCopyText=msg;
  noticeCopyText=msg;
  const share='';

@@ -5,6 +5,8 @@ from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 from urllib.parse import urlsplit, urlencode
 from datetime import date
+from track_lookup import lookup_track
+TRACK_COUNTER={"date":"","count":0}
 
 KEY=os.environ.get("OPENAI_API_KEY","")
 AMAP_KEY=os.environ.get("AMAP_WEB_SERVICE_KEY","")
@@ -178,11 +180,29 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(200,{"service":"hiking-search","configured":bool(KEY and CODE),"drive_configured":bool(AMAP_KEY and CODE)})
         self.send_json(404,{"error":"Not found"})
     def do_POST(self):
-        if self.path not in ("/api/course","/api/check","/api/drive"):return self.send_json(404,{"error":"Not found"})
+        if self.path not in ("/api/course","/api/check","/api/drive","/api/track"):return self.send_json(404,{"error":"Not found"})
         if self.headers.get("Origin")!=ORIGIN:return self.send_json(403,{"error":"허용된 홈페이지가 아닙니다."})
         if not CODE:return self.send_json(503,{"error":"검색 서버 API/접속 코드 설정이 필요합니다."})
         if not hmac.compare_digest(self.headers.get("X-Search-Code","").encode(),CODE.encode()):return self.send_json(401,{"error":"접속 코드를 확인하세요."})
         if self.path=="/api/check":return self.send_json(200,{"ready":bool(KEY),"drive_ready":bool(AMAP_KEY),"version":6})
+        if self.path=="/api/track":
+            try:
+                n=int(self.headers.get("Content-Length","0"))
+                if not 1<=n<=2048:raise ValueError()
+                obj=json.loads(self.rfile.read(n))
+                if not isinstance(obj,dict):raise ValueError()
+                url=obj.get("url","")
+                from track_lookup import track_id
+                track_id(url)
+            except Exception:return self.send_json(400,{"error":"정확한 两步路 코스 링크를 입력하세요."})
+            with LOCK:
+                today=date.today().isoformat()
+                if TRACK_COUNTER["date"]!=today:TRACK_COUNTER.update(date=today,count=0)
+                if TRACK_COUNTER["count"]>=30:return self.send_json(429,{"error":"오늘의 코스 조회 제한에 도달했습니다."})
+                TRACK_COUNTER["count"]+=1
+            try:return self.send_json(200,lookup_track(url))
+            except ValueError as e:return self.send_json(422,{"error":str(e)})
+            except Exception:return self.send_json(502,{"error":"两步路 공개 페이지 연결 실패. 상세정보를 복사해 주세요."})
         if self.path=="/api/drive":
             if not AMAP_KEY:return self.send_json(503,{"error":"Render 검색 서버에 AMAP_WEB_SERVICE_KEY 설정이 필요합니다."})
             try:
